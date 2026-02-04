@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="hu">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Egy kérdés...</title>
+    <title>Will you be my Valentine?</title>
     <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     
@@ -16,47 +16,58 @@
             align-items: center;
             height: 100vh;
             background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
-            background-color: #ffdde1; /* Fallback */
             background-image: linear-gradient(to top, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
             font-family: 'Poppins', sans-serif;
-            overflow: hidden; /* Hogy ne jelenjen meg görgetősáv, ha a gomb a szélre ugrik */
+            overflow: hidden;
         }
 
         .container {
+            display: flex; /* Flexbox a belső igazításhoz */
+            flex-direction: column;
+            justify-content: center; /* Függőleges középre igazítás */
+            align-items: center; /* Vízszintes középre igazítás */
             text-align: center;
-            background: rgba(255, 255, 255, 0.8);
+            background: rgba(255, 255, 255, 0.9); /* Kicsit átlátszatlanabb */
             padding: 40px;
             border-radius: 20px;
             box-shadow: 0 10px 25px rgba(0,0,0,0.1);
             max-width: 90%;
-            width: 400px;
+            width: 350px; /* Fix szélesség a szép arányokért */
+            min-height: 400px; /* Minimum magasság, hogy legyen "teste" a kártyának */
             position: relative;
         }
 
         h1 {
             font-family: 'Pacifico', cursive;
             color: #ff4b6e;
-            font-size: 2.5em;
-            margin-bottom: 20px;
+            font-size: 2.2em;
+            margin: 20px 0; /* Egyenlő margó fent és lent */
+            line-height: 1.2;
         }
 
         .gif-container {
-            margin-bottom: 20px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 150px; /* Helyfenntartás a képnek */
         }
 
         .gif-container img {
             width: 100%;
-            max-width: 200px;
+            max-width: 180px;
+            height: auto;
             border-radius: 10px;
         }
 
         .buttons {
             display: flex;
             justify-content: center;
+            align-items: center;
             gap: 20px;
             margin-top: 20px;
-            position: relative; /* Fontos a pozicionáláshoz */
-            min-height: 60px;
+            width: 100%;
+            position: relative;
         }
 
         button {
@@ -65,9 +76,10 @@
             border: none;
             border-radius: 50px;
             cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
             font-family: 'Poppins', sans-serif;
             font-weight: 600;
+            /* Ez a sor felel a sima mozgásért (animáció): */
+            transition: all 0.4s ease; 
         }
 
         #yesBtn {
@@ -85,17 +97,24 @@
         #noBtn {
             background-color: #e0e0e0;
             color: #555;
-            position: absolute; /* Hogy tudjon mozogni */
             z-index: 5;
+            position: relative; 
         }
 
         /* Rejtett üzenet stílusa */
         #success-message {
             display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
         }
         
         #question-block {
-            display: block;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
         }
 
     </style>
@@ -109,8 +128,8 @@
             </div>
             <h1>Will you be my Valentine?</h1>
             <div class="buttons">
-                <button id="noBtn" style="left: -80px; position: relative;">Nem</button>
-                <button id="yesBtn">Igen</button>
+                <button id="noBtn">No</button>
+                <button id="yesBtn">Yes</button>
             </div>
         </div>
 
@@ -127,40 +146,44 @@
         const yesBtn = document.getElementById('yesBtn');
         const questionBlock = document.getElementById('question-block');
         const successMessage = document.getElementById('success-message');
+        const container = document.querySelector('.container');
         
-        // Gomb méretek a pontos számításhoz
+        // Gomb méretek
         const btnWidth = 100;
         const btnHeight = 50;
 
-        // "Nem" gomb menekülési logika
+        let isMoved = false; // Figyeljük, hogy elmozdult-e már egyszer
+
         noBtn.addEventListener('mouseover', function() {
-            // Az ablak méretei
             const windowWidth = window.innerWidth;
             const windowHeight = window.innerHeight;
 
-            // Véletlenszerű pozíció generálása a képernyőn belül
-            // Levonjuk a gomb méretét, hogy ne lógjon le
-            const newX = Math.random() * (windowWidth - btnWidth - 40) + 20; 
-            const newY = Math.random() * (windowHeight - btnHeight - 40) + 20;
+            // Új pozíció számolása
+            let newX = Math.random() * (windowWidth - btnWidth - 40) + 20; 
+            let newY = Math.random() * (windowHeight - btnHeight - 40) + 20;
 
-            // Pozíció beállítása
-            noBtn.style.position = 'fixed'; // Fontos: fixed-re váltunk, hogy a teljes ablakhoz képest mozogjon
+            // Ha még nem mozdult el, átállítjuk fixed-re, hogy el tudja hagyni a kártyát
+            if (!isMoved) {
+                noBtn.style.position = 'fixed';
+                isMoved = true;
+            }
+
+            // Beállítjuk az új koordinátákat - a CSS transition miatt ez csúszni fog
             noBtn.style.left = newX + 'px';
             noBtn.style.top = newY + 'px';
         });
 
-        // "Igen" gomb kattintás logika
+        // "Yes" gomb kattintás
         yesBtn.addEventListener('click', function() {
-            // Eltüntetjük a kérdést
             questionBlock.style.display = 'none';
-            // Megjelenítjük a szerelmes üzenetet
-            successMessage.style.display = 'block';
+            successMessage.style.display = 'flex'; // Flex, hogy középen legyen
             
-            // Konfetti indítása
+            // Ha a "No" gomb elrepült valahova, tüntessük el, ne zavarjon
+            noBtn.style.display = 'none';
+
             launchConfetti();
         });
 
-        // Konfetti függvény
         function launchConfetti() {
             var duration = 3 * 1000;
             var animationEnd = Date.now() + duration;
@@ -168,13 +191,10 @@
 
             var interval = setInterval(function() {
                 var timeLeft = animationEnd - Date.now();
-
                 if (timeLeft <= 0) {
                     return clearInterval(interval);
                 }
-
                 var particleCount = 50 * (timeLeft / duration);
-                // since particles fall down, start a bit higher than random
                 confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
                 confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
             }, 250);
